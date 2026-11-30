@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getClientIp, isRateLimited } from '@/lib/rate-limit';
+import { rateLimit } from '@/lib/api-guard';
 import { repoSlug, shapeRepo } from '@/lib/repo-stats';
 
 // G3: the repository card's data. GitHub allows 60 unauthenticated calls an
@@ -12,9 +12,8 @@ const CACHE = { 'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=
 export async function GET(request: Request) {
   const repo = repoSlug(new URL(request.url).searchParams.get('repo'));
   if (!repo) return NextResponse.json({ error: 'Give repo as owner/name' }, { status: 400 });
-  if (await isRateLimited(`repo-stats:${getClientIp(request)}`, 20)) {
-    return new NextResponse('Too Many Requests', { status: 429, headers: { 'Retry-After': '60' } });
-  }
+  const limited = await rateLimit(request, 'repo-stats', { maxHits: 20 });
+  if (limited) return limited;
 
   const response = await fetch(`https://api.github.com/repos/${repo}`, {
     headers: { accept: 'application/vnd.github+json', 'user-agent': 'kotree' },

@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { reportGuestbookEntry } from '@/connections/mongodb';
+import { rateLimit } from '@/lib/api-guard';
 import { guardOrigin, validateToken } from '@/lib/security';
-import { isRateLimited, getClientIp } from '@/lib/rate-limit';
 
 // K30: "report this secret". Reports are counted, never shown publicly; the
 // entry hides itself once enough pile up (see mongodb.reportGuestbookEntry).
@@ -18,10 +18,8 @@ export async function POST(request: Request) {
       return new NextResponse('Bad Request', { status: 400 });
     }
 
-    const ip = getClientIp(request);
-    if (await isRateLimited(`guestbook-report:${ip}`)) {
-      return new NextResponse('Too Many Requests', { status: 429, headers: { 'Retry-After': '60' } });
-    }
+    const limited = await rateLimit(request, 'guestbook-report');
+    if (limited) return limited;
 
     const result = await reportGuestbookEntry(body.id);
     if (result === 'missing') return new NextResponse('Not Found', { status: 404 });

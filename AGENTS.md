@@ -50,6 +50,7 @@ sails on against a broken build.
 - Adding a link to the footer churns all visual baselines; ask before doing it.
 - Smoke tests and load checks want a built server (`pnpm build && pnpm start`),
   not `pnpm dev`.
-- `src/connections/mongodb.ts` is the only place that touches Mongo; a new query
-  shape belongs there with an index in `ensureIndexes()`, and
+- `src/connections/` — the `mongodb.ts` facade and its `mongo/*` domain modules —
+  is the only place that touches Mongo; a new query shape belongs in the matching
+  domain module with an index in `ensureIndexes()` (`mongo/shared.ts`), and
   `node scripts/audit-indexes.mjs` proves it is used.

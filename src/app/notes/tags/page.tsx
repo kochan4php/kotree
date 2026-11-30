@@ -2,16 +2,16 @@ import { Card } from '@/components/ui/card';
 import { TagIndex } from '@/components/content/tags';
 import EmptyState from '@/components/ui/empty-state';
 import { collectTags, getNotes } from '@/lib/content';
-import { site } from '@/lib/site';
-import { breadcrumbLd, pageOg } from '@/lib/seo';
+import { breadcrumbLd, pageOg, canonical } from '@/lib/seo';
 import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import type { Metadata } from 'next';
+import JsonLd from '@/components/seo/json-ld';
 
 export const metadata: Metadata = {
   title: 'Note tags',
   description: 'Every tag used across Kotree notes — browse by topic.',
-  alternates: { canonical: `${site.baseUrl}/notes/tags` },
+  ...canonical('/notes/tags'),
   ...pageOg('notes', 'Tags across Kotree notes'),
 };
 
@@ -19,10 +19,7 @@ export default function NoteTagsPage() {
   const tags = collectTags(getNotes());
   return (
     <main id="main" tabIndex={-1} className="min-h-screen p-4 pt-[calc(4.75rem+env(safe-area-inset-top))] md:mt-2 focus:outline-none">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd('Tags', '/notes/tags')) }}
-      />
+      <JsonLd data={breadcrumbLd('Tags', '/notes/tags')} />
       <div className="relative mx-auto w-full max-w-2xl">
         <Link
           href="/notes"

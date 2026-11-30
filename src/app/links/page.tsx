@@ -1,14 +1,13 @@
 import { Card } from '@/components/ui/card';
 import { resources } from '@/data/links';
-import { pageOg } from '@/lib/seo';
-import { site } from '@/lib/site';
+import { pageOg, canonical } from '@/lib/seo';
 import { BookOpen } from 'lucide-react';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
   title: 'Links',
   description: 'Resources Kotree leans on, and a short tour of the site itself.',
-  alternates: { canonical: `${site.baseUrl}/links` },
+  ...canonical('/links'),
   ...pageOg('links', 'Links — resources Kotree leans on'),
 };
 

@@ -1,17 +1,14 @@
 import { NextResponse } from 'next/server';
 import { addAudit, resolveClientError } from '@/connections/mongodb';
-import { guardAdmin } from '@/lib/security';
-import { adminRateLimited, getClientIp } from '@/lib/rate-limit';
+import { guardAdminRoute } from '@/lib/api-guard';
+import { getClientIp } from '@/lib/rate-limit';
 
 export const dynamic = 'force-dynamic';
 
 // K7: mark a reported client error as resolved (or bring it back)
 export async function PATCH(request: Request) {
-  const limited = await adminRateLimited('write', request);
-  if (limited) return limited;
-
-  const forbidden = await guardAdmin(request, { csrf: true });
-  if (forbidden) return forbidden;
+  const blocked = await guardAdminRoute(request, 'write', true);
+  if (blocked) return blocked;
 
   let id = '';
   let resolved = true;

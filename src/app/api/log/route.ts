@@ -1,7 +1,6 @@
 import { NextResponse } from 'next/server';
 import { addClientError } from '@/connections/mongodb';
-import { guardOrigin } from '@/lib/security';
-import { isRateLimited, getClientIp } from '@/lib/rate-limit';
+import { guardPublicWrite } from '@/lib/api-guard';
 
 export const dynamic = 'force-dynamic';
 
@@ -11,12 +10,8 @@ const MAX_LEN = { message: 500, source: 100, stack: 2000, url: 300 };
 // Client error reports (R41). Called by the ErrorReporter component via
 // sendBeacon; the admin dashboard reads them back through /api/admin/overview.
 export async function POST(request: Request) {
-  const forbidden = guardOrigin(request);
-  if (forbidden) return forbidden;
-
-  if (await isRateLimited(`log:${getClientIp(request)}`, 10)) {
-    return new NextResponse('Too Many Requests', { status: 429, headers: { 'Retry-After': '60' } });
-  }
+  const blocked = await guardPublicWrite(request, 'log', { maxHits: 10 });
+  if (blocked) return blocked;
 
   if (Number(request.headers.get('content-length') ?? 0) > MAX_BODY_BYTES) {
     return new NextResponse('Payload Too Large', { status: 413 });

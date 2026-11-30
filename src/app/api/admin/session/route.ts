@@ -9,12 +9,11 @@ import {
   verifyAdminToken,
 } from '@/lib/security';
 import { addAudit, claimRecoveryCode, revokeAdminSession } from '@/connections/mongodb';
-import { isRateLimited, getClientIp } from '@/lib/rate-limit';
+import { rateLimit } from '@/lib/api-guard';
+import { getClientIp } from '@/lib/rate-limit';
 import { sha256Hex, verifyTotp } from '@/lib/totp';
 
 export const dynamic = 'force-dynamic';
-
-const tooMany = () => new NextResponse('Too Many Requests', { status: 429, headers: { 'Retry-After': '60' } });
 
 function recoveryHashes(): string[] {
   return (process.env.ADMIN_TOTP_RECOVERY ?? '')
@@ -29,7 +28,8 @@ function recoveryHashes(): string[] {
 export async function POST(request: Request) {
   // A sign-in with the second factor on costs two requests (token first, then
   // token+code); the ceiling still leaves brute force hopeless.
-  if (await isRateLimited(`admin-login:${getClientIp(request)}`, 20)) return tooMany();
+  const limited = await rateLimit(request, 'admin-login', { maxHits: 20 });
+  if (limited) return limited;
 
   const forbidden = guardOrigin(request);
   if (forbidden) return forbidden;

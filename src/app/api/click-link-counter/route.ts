@@ -2,6 +2,7 @@ import { after } from 'next/server';
 import { createHash } from 'crypto';
 import { getLinkCounts, incrementLinkCount, claimDailyClick } from '@/connections/mongodb';
 import { socialLinks } from '@/data/social-links';
+import { rateLimit } from '@/lib/api-guard';
 import { isRateLimited, getClientIp } from '@/lib/rate-limit';
 import { guardOrigin, validateToken } from '@/lib/security';
 
@@ -47,9 +48,8 @@ export async function POST(request: Request) {
       return new Response('Invalid name', { status: 400 });
     }
     
-    if (await isRateLimited(`click-counter:${name}:${ip}`)) {
-      return new Response('Too Many Requests', { status: 429, headers: { 'Retry-After': '60' } });
-    }
+    const limited = await rateLimit(request, `click-counter:${name}`);
+    if (limited) return limited;
 
     const count =
       typeof body.count === 'number' && Number.isFinite(body.count) ? Math.min(MAX_COUNT, Math.max(0, Math.floor(body.count))) : 1;

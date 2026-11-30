@@ -5,11 +5,11 @@ import LocalSecrets from '@/components/stats/local-secrets';
 import { Card } from '@/components/ui/card';
 import Skeleton from '@/components/ui/skeleton';
 import { weekChange } from '@/lib/stats-delta';
-import { site } from '@/lib/site';
-import { breadcrumbLd, pageOg } from '@/lib/seo';
+import { breadcrumbLd, pageOg, canonical } from '@/lib/seo';
 import { ArrowLeft, BarChart3, HeartHandshake } from 'lucide-react';
 import Link from 'next/link';
 import type { Metadata } from 'next';
+import JsonLd from '@/components/seo/json-ld';
 
 // K26: the public numbers page. Live reads straight from Mongo (no caching
 // beyond the CDN header below), fail-soft to zeros when the database blinks.
@@ -18,7 +18,7 @@ import type { Metadata } from 'next';
 export const metadata: Metadata = {
   title: 'Stats',
   description: 'The public numbers behind Kotree — clicks, links, trends and reactions.',
-  alternates: { canonical: `${site.baseUrl}/stats` },
+  ...canonical('/stats'),
   ...pageOg('stats', 'Kotree stats — clicks, links and reactions'),
 };
 
@@ -32,10 +32,7 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
 
   return (
     <main id="main" tabIndex={-1} className="min-h-screen p-4 pt-[calc(4.75rem+env(safe-area-inset-top))] md:mt-2 focus:outline-none">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd('Stats', '/stats')) }}
-      />
+      <JsonLd data={breadcrumbLd('Stats', '/stats')} />
       <div className="relative mx-auto w-full max-w-2xl">
         <Link
           href="/"

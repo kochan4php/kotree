@@ -1,17 +1,9 @@
 // M52: tiny shields-style SVG badges, built as strings so the route needs no
 // library. Every piece of text is XML-escaped before it goes in.
 
-const ESCAPES: Record<string, string> = {
-  '&': '&amp;',
-  '<': '&lt;',
-  '>': '&gt;',
-  '"': '&quot;',
-  "'": '&apos;',
-};
+import { escapeXml } from './xml';
 
-export function escapeXml(value: string): string {
-  return value.replace(/[&<>"']/g, (char) => ESCAPES[char]);
-}
+export { escapeXml };
 
 export interface BadgeOptions {
   label: string;

@@ -1,15 +1,15 @@
 import { Card } from '@/components/ui/card';
 import { formatDate, getProjects } from '@/lib/content';
-import { site } from '@/lib/site';
-import { breadcrumbLd, pageOg } from '@/lib/seo';
+import { breadcrumbLd, pageOg, canonical } from '@/lib/seo';
 import { ArrowRight, FolderGit2 } from 'lucide-react';
 import Link from 'next/link';
 import type { Metadata } from 'next';
+import JsonLd from '@/components/seo/json-ld';
 
 export const metadata: Metadata = {
   title: 'Projects',
   description: 'Case studies and side projects by Deo Subarno — what was built, how and why.',
-  alternates: { canonical: `${site.baseUrl}/projects` },
+  ...canonical('/projects'),
   ...pageOg('projects', 'Projects and case studies by Deo Subarno'),
 };
 
@@ -18,10 +18,7 @@ export default function ProjectsPage() {
 
   return (
     <main id="main" tabIndex={-1} className="min-h-screen p-4 pt-[calc(4.75rem+env(safe-area-inset-top))] md:mt-2 focus:outline-none">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd('Projects', '/projects')) }}
-      />
+      <JsonLd data={breadcrumbLd('Projects', '/projects')} />
       <div className="relative mx-auto w-full max-w-2xl lg:max-w-3xl">
         <Card className="fluid-glass">
           <div className="liquid-gradient"></div>

@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server';
 import { addAudit, listAdminSessions, revokeAdminSession } from '@/connections/mongodb';
-import { currentSessionId, guardAdmin } from '@/lib/security';
-import { adminRateLimited, getClientIp } from '@/lib/rate-limit';
+import { currentSessionId } from '@/lib/security';
+import { guardAdminRoute } from '@/lib/api-guard';
+import { getClientIp } from '@/lib/rate-limit';
 
 export const dynamic = 'force-dynamic';
 
@@ -20,11 +21,8 @@ function publicSession(session: { id: string; createdAt: Date; lastSeenAt: Date;
 }
 
 export async function GET(request: Request) {
-  const limited = await adminRateLimited('read', request);
-  if (limited) return limited;
-
-  const forbidden = await guardAdmin(request);
-  if (forbidden) return forbidden;
+  const blocked = await guardAdminRoute(request, 'read');
+  if (blocked) return blocked;
 
   try {
     const sessions = await listAdminSessions();
@@ -42,11 +40,8 @@ export async function GET(request: Request) {
 // Revoke by id prefix (the list only exposes prefixes). Revoking the current
 // session is allowed — that is just a logout with extra steps.
 export async function POST(request: Request) {
-  const limited = await adminRateLimited('write', request);
-  if (limited) return limited;
-
-  const forbidden = await guardAdmin(request, { csrf: true });
-  if (forbidden) return forbidden;
+  const blocked = await guardAdminRoute(request, 'write', true);
+  if (blocked) return blocked;
 
   let prefix = '';
   try {

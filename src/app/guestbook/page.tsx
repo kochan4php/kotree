@@ -5,9 +5,10 @@ import { getGuestbookEntries } from '@/connections/mongodb';
 import type { GuestbookEntry } from '@/components/guestbook/types';
 import { generateToken } from '@/lib/security';
 import { site } from '@/lib/site';
-import { breadcrumbLd, pageOg } from '@/lib/seo';
+import { breadcrumbLd, pageOg, canonical } from '@/lib/seo';
 import { MessageSquare, Rss } from 'lucide-react';
 import type { Metadata } from 'next';
+import JsonLd from '@/components/seo/json-ld';
 
 // The wall is fresh data: render page one on the server so it exists before
 // hydration, but never at build time (CI and a cold database both build).
@@ -17,7 +18,7 @@ export const metadata: Metadata = {
   title: 'Guestbook',
   description: 'The full confession wall — every obfuscated secret ever left on Kotree.',
   alternates: {
-    canonical: `${site.baseUrl}/guestbook`,
+    ...canonical('/guestbook'),
     types: { 'application/rss+xml': `${site.baseUrl}/guestbook/feed.xml` },
   },
   ...pageOg('guestbook', 'Kotree guestbook — the full confession wall'),
@@ -39,10 +40,7 @@ export default async function GuestbookPage() {
 
   return (
     <main id="main" tabIndex={-1} className="min-h-screen p-4 pt-[calc(4.75rem+env(safe-area-inset-top))] md:mt-2 focus:outline-none">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd('Guestbook', '/guestbook')) }}
-      />
+      <JsonLd data={breadcrumbLd('Guestbook', '/guestbook')} />
       <div className="relative mx-auto w-full max-w-2xl">
         <Card className="fluid-glass">
           <div className="liquid-gradient"></div>

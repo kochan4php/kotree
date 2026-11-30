@@ -6,7 +6,7 @@ import {
   pingDb,
   recordHealthBeat,
 } from '@/connections/mongodb';
-import { isRateLimited, getClientIp } from '@/lib/rate-limit';
+import { rateLimit } from '@/lib/api-guard';
 import pkg from '../../../../package.json';
 
 export const dynamic = 'force-dynamic';
@@ -16,9 +16,8 @@ export const dynamic = 'force-dynamic';
 // cannot work without it). Version + commit make a deployed build identifiable.
 export async function GET(request: Request) {
   const started = performance.now();
-  if (await isRateLimited(`health:${getClientIp(request)}`, 60)) {
-    return new NextResponse('Too Many Requests', { status: 429 });
-  }
+  const limited = await rateLimit(request, 'health', { maxHits: 60, retryAfter: null });
+  if (limited) return limited;
 
   const dbStarted = performance.now();
   const mongo = await pingDb();

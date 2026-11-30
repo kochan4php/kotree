@@ -1,17 +1,17 @@
 import { Card } from '@/components/ui/card';
-import { site } from '@/lib/site';
-import { breadcrumbLd, pageOg } from '@/lib/seo';
+import { breadcrumbLd, pageOg, canonical } from '@/lib/seo';
 import { SECRETS } from '@/lib/secrets';
 import { Lock, Trophy } from 'lucide-react';
 import type { Metadata } from 'next';
 import SecretsList from './secrets-list';
 import AchievementsPanel from '@/components/secrets/achievements-panel';
 import QuizCard from '@/components/secrets/quiz-card';
+import JsonLd from '@/components/seo/json-ld';
 
 export const metadata: Metadata = {
   title: 'Secrets',
   description: 'Every easter egg hidden inside Kotree — spoilers ahead.',
-  alternates: { canonical: `${site.baseUrl}/secrets` },
+  ...canonical('/secrets'),
   robots: { index: true, follow: true },
   ...pageOg('secrets', `Kotree secrets — ${SECRETS.length} hidden easter eggs`),
 };
@@ -19,10 +19,7 @@ export const metadata: Metadata = {
 export default function SecretsPage() {
   return (
     <main id="main" tabIndex={-1} className="min-h-screen p-4 pt-[calc(4.75rem+env(safe-area-inset-top))] md:mt-2 focus:outline-none">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd('Secrets', '/secrets')) }}
-      />
+      <JsonLd data={breadcrumbLd('Secrets', '/secrets')} />
       <div className="relative mx-auto w-full max-w-2xl">
         <Card className="fluid-glass">
           <div className="liquid-gradient"></div>

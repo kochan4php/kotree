@@ -1,15 +1,18 @@
 import { execSync } from 'child_process';
+import fs from 'fs';
+import path from 'path';
+import { NextResponse } from 'next/server';
+import { parseChangelog, versionId } from './changelog/parser';
+import { getNotes } from './content';
+import { weakEtag } from './http-cache';
+import { parseMarkdown } from './markdown-parse';
 import type { MarkdownBlock } from './markdown-parse';
+import { site } from './site';
+import { escapeXml } from './xml';
 
-// M29: feed plumbing shared by /rss.xml, /feed.json and the per-tag feeds.
+export { escapeXml };
 
-export const escapeXml = (s: string) =>
-  s
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&apos;');
+// M29: feed plumbing shared by /rss.xml, /feed.json and the per-tag/series feeds.
 
 // Real release date = the commit that first added the version heading.
 // Falls back to build time on shallow clones / no git.
@@ -120,4 +123,69 @@ export function rssDocument(channel: RssChannel): { xml: string; latest: Date } 
     </rss>`;
 
   return { xml: xml.trim(), latest: latest.getTime() ? latest : fallback };
+}
+
+// The "what's new" stream, built once for both /rss.xml and /feed.json.
+export interface FeedEntry {
+  date: Date;
+  url: string;
+  title: string;
+  html: string;
+  text: string;
+  tags?: string[];
+  updated?: string;
+}
+
+export function feedEntries(): FeedEntry[] {
+  const changelog = parseChangelog(fs.readFileSync(path.join(process.cwd(), 'CHANGELOG.md'), 'utf-8'));
+  const releases = changelog.versions.map((version) => {
+    const dateMatch = version.title.match(/\d{4}-\d{2}-\d{2}/);
+    return {
+      date: dateMatch ? new Date(dateMatch[0]) : new Date(versionDate(version.title)),
+      url: `${site.baseUrl}/changelog#${versionId(version.title)}`,
+      title: version.title,
+      html: blocksToHtml(version.blocks),
+      text: blocksToText(version.blocks),
+    };
+  });
+  const notes = getNotes().map((note) => {
+    const blocks = parseMarkdown(note.body);
+    return {
+      date: new Date(note.date),
+      url: `${site.baseUrl}/notes/${note.slug}`,
+      title: `Note: ${note.title}`,
+      html: blocksToHtml(blocks),
+      text: blocksToText(blocks),
+      tags: note.tags,
+      updated: note.updated,
+    };
+  });
+  return [...releases, ...notes].sort((a, b) => b.date.getTime() - a.date.getTime());
+}
+
+// Same note → item mapping for the tag and series feeds (K18: tags travel as
+// categories, M29: full content in both description and content:encoded).
+export function noteRssItem(note: { slug: string; title: string; date: string; body: string; tags: string[] }): RssItem {
+  const url = `${site.baseUrl}/notes/${note.slug}`;
+  return {
+    title: note.title,
+    link: url,
+    guid: url,
+    date: new Date(note.date),
+    html: blocksToHtml(parseMarkdown(note.body)),
+    categories: note.tags,
+  };
+}
+
+// One caching contract on every feed: ETag + Last-Modified make a
+// revalidation a body-less 304.
+export function feedResponse(body: string, latest: Date, contentType: string): NextResponse {
+  return new NextResponse(body, {
+    headers: {
+      'Content-Type': contentType,
+      'Cache-Control': 'public, s-maxage=1200, stale-while-revalidate=600',
+      ETag: weakEtag(body),
+      'Last-Modified': latest.toUTCString(),
+    },
+  });
 }

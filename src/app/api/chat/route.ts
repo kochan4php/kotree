@@ -1,8 +1,9 @@
 import { NextResponse } from 'next/server';
 import { profile } from '@/data/profile';
 import { socialLinks } from '@/data/social-links';
+import { rateLimit, tooManyRequests } from '@/lib/api-guard';
+import { isGloballyRateLimited } from '@/lib/rate-limit';
 import { guardOrigin } from '@/lib/security';
-import { isRateLimited, isGloballyRateLimited, getClientIp } from '@/lib/rate-limit';
 import { consumeDailyBudget } from '@/connections/mongodb';
 
 // Input-side moderation: reject obvious prompt-injection / jailbreak attempts
@@ -40,19 +41,13 @@ export async function POST(request: Request) {
     return new Response('Payload Too Large', { status: 413 });
   }
 
-  const ip = getClientIp(request);
   // Tighter per-IP cap for chat (burns Gemini quota) + a global budget so a
   // flood spread across many IPs can't drain the quota either
-  if (await isRateLimited(`chat:${ip}`, 10)) {
-    return new Response('Too Many Requests', { status: 429 });
-  }
-  if (await isGloballyRateLimited('chat', 60)) {
-    return new Response('Too Many Requests', { status: 429 });
-  }
+  const limited = await rateLimit(request, 'chat', { maxHits: 10, retryAfter: null });
+  if (limited) return limited;
+  if (await isGloballyRateLimited('chat', 60)) return tooManyRequests('Too Many Requests', null);
   // Cross-instance daily spend cap (survives cold starts and instance recycling)
-  if (!(await consumeDailyBudget('gemini', 500))) {
-    return new Response('Too Many Requests', { status: 429, headers: { 'Retry-After': '3600' } });
-  }
+  if (!(await consumeDailyBudget('gemini', 500))) return tooManyRequests('Too Many Requests', '3600');
 
   try {
     const { prompt } = await request.json();

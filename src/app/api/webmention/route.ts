@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { addWebmention, getApprovedWebmentions, hashIp } from '@/connections/mongodb';
-import { isRateLimited, getClientIp } from '@/lib/rate-limit';
+import { rateLimit } from '@/lib/api-guard';
+import { getClientIp } from '@/lib/rate-limit';
 import { site } from '@/lib/site';
 import { fetchWebmentionSource, parseWebmention } from '@/lib/webmention';
 
@@ -62,10 +63,10 @@ export async function POST(request: Request) {
   const length = Number(request.headers.get('content-length') ?? 0);
   if (length > MAX_BODY) return new NextResponse('Payload too large', { status: 413 });
 
+  const limited = await rateLimit(request, 'webmention');
+  if (limited) return limited;
+
   const ip = getClientIp(request);
-  if (await isRateLimited(`webmention:${ip}`)) {
-    return new NextResponse('Too Many Requests', { status: 429, headers: { 'Retry-After': '60' } });
-  }
 
   let raw: string;
   try {

@@ -4,8 +4,7 @@ import {
   getGuestbookOwnEntries,
   hashIp,
 } from '@/connections/mongodb';
-import { guardOrigin } from '@/lib/security';
-import { getClientIp, isRateLimited } from '@/lib/rate-limit';
+import { guardPublicWrite, rateLimit } from '@/lib/api-guard';
 
 export const dynamic = 'force-dynamic';
 
@@ -25,9 +24,8 @@ const ownerHashFrom = (request: Request): string | undefined => {
 };
 
 export async function GET(request: Request) {
-  if (await isRateLimited(`privacy:${getClientIp(request)}`)) {
-    return new NextResponse('Too Many Requests', { status: 429, headers: { 'Retry-After': '60' } });
-  }
+  const limited = await rateLimit(request, 'privacy');
+  if (limited) return limited;
 
   const ownerHash = ownerHashFrom(request);
   if (!ownerHash) return NextResponse.json({ error: 'Missing owner token' }, { status: 400 });
@@ -40,11 +38,8 @@ export async function GET(request: Request) {
 }
 
 export async function DELETE(request: Request) {
-  const forbidden = guardOrigin(request);
-  if (forbidden) return forbidden;
-  if (await isRateLimited(`privacy:${getClientIp(request)}`)) {
-    return new NextResponse('Too Many Requests', { status: 429, headers: { 'Retry-After': '60' } });
-  }
+  const blocked = await guardPublicWrite(request, 'privacy');
+  if (blocked) return blocked;
 
   const ownerHash = ownerHashFrom(request);
   if (!ownerHash) return NextResponse.json({ error: 'Missing owner token' }, { status: 400 });

@@ -3,15 +3,15 @@ import path from 'path';
 import { Card } from '@/components/ui/card';
 import CopyVersionLink from '@/components/content/copy-version-link';
 import { parseChangelog, renderChangelog, versionId } from '@/lib/changelog';
-import { site } from '@/lib/site';
-import { breadcrumbLd, pageOg } from '@/lib/seo';
+import { breadcrumbLd, pageOg, canonical } from '@/lib/seo';
 import { ChevronDown, History, ListTree, Rss } from 'lucide-react';
 import type { Metadata } from 'next';
+import JsonLd from '@/components/seo/json-ld';
 
 export const metadata: Metadata = {
   title: 'Changelog',
   description: 'All notable changes to Kotree, grouped by version.',
-  alternates: { canonical: `${site.baseUrl}/changelog` },
+  ...canonical('/changelog'),
   robots: { index: true, follow: true },
   ...pageOg('changelog', 'Kotree changelog — every update, newest first'),
 };
@@ -34,10 +34,7 @@ export default function ChangelogPage() {
 
   return (
     <main id="main" tabIndex={-1} className="min-h-screen p-4 pt-[calc(4.75rem+env(safe-area-inset-top))] md:mt-2 focus:outline-none">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd('Changelog', '/changelog')) }}
-      />
+      <JsonLd data={breadcrumbLd('Changelog', '/changelog')} />
       <div className="relative mx-auto w-full max-w-2xl lg:max-w-5xl">
         <Card className="fluid-glass">
           <div className="liquid-gradient"></div>

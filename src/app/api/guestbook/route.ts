@@ -9,8 +9,9 @@ import {
   hashIp,
   isGuestbookIpHashBanned,
 } from '@/connections/mongodb';
+import { rateLimit, tooManyRequests } from '@/lib/api-guard';
 import { guardOrigin, validateToken } from '@/lib/security';
-import { isRateLimited, isGloballyRateLimited, getClientIp } from '@/lib/rate-limit';
+import { isGloballyRateLimited, getClientIp } from '@/lib/rate-limit';
 import { jsonWithEtag } from '@/lib/http-cache';
 import { isSpam, spamScore } from '@/lib/spam';
 
@@ -74,14 +75,11 @@ export async function POST(request: Request) {
     if (await isGuestbookIpHashBanned(hashIp(ip))) {
       return new NextResponse('Forbidden', { status: 403 });
     }
-    if (await isRateLimited(`guestbook:${ip}`)) {
-      return new NextResponse('Too Many Requests', { status: 429, headers: { 'Retry-After': '60' } });
-    }
+    const limited = await rateLimit(request, 'guestbook');
+    if (limited) return limited;
     // A flood spread across many IPs still lands on one database: cap new
     // messages per minute site-wide, the way /api/chat caps its quota.
-    if (await isGloballyRateLimited('guestbook', 40)) {
-      return new NextResponse('Too Many Requests', { status: 429, headers: { 'Retry-After': '60' } });
-    }
+    if (await isGloballyRateLimited('guestbook', 40)) return tooManyRequests();
 
     const clean = cleanMessage(body.message);
     if (clean.length === 0) {
@@ -129,10 +127,8 @@ export async function PUT(request: Request) {
       return new NextResponse('Bad Request', { status: 400 });
     }
 
-    const ip = getClientIp(request);
-    if (await isRateLimited(`guestbook-own:${ip}`)) {
-      return new NextResponse('Too Many Requests', { status: 429, headers: { 'Retry-After': '60' } });
-    }
+    const limited = await rateLimit(request, 'guestbook-own');
+    if (limited) return limited;
 
     const result = await editGuestbookOwnEntry(id, ownerHash, clean);
     if (result === 'expired') {
@@ -157,10 +153,8 @@ export async function DELETE(request: Request) {
       return new NextResponse('Bad Request', { status: 400 });
     }
 
-    const ip = getClientIp(request);
-    if (await isRateLimited(`guestbook-own:${ip}`)) {
-      return new NextResponse('Too Many Requests', { status: 429, headers: { 'Retry-After': '60' } });
-    }
+    const limited = await rateLimit(request, 'guestbook-own');
+    if (limited) return limited;
 
     const deleted = await deleteGuestbookOwnEntry(id, ownerHash);
     return deleted ? NextResponse.json({ success: true }) : new NextResponse('Not Found', { status: 404 });
@@ -186,9 +180,8 @@ export async function PATCH(request: Request) {
     }
 
     const ip = getClientIp(request);
-    if (await isRateLimited(`guestbook-react:${ip}`)) {
-      return new NextResponse('Too Many Requests', { status: 429, headers: { 'Retry-After': '60' } });
-    }
+    const limited = await rateLimit(request, 'guestbook-react');
+    if (limited) return limited;
 
     const result = await reactToGuestbookEntry(body.id, body.reaction, hashIp(ip));
     if (result === 'missing') return new NextResponse('Not Found', { status: 404 });

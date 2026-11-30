@@ -2,15 +2,16 @@ import { Card } from '@/components/ui/card';
 import PageButton from '@/components/ui/page-button';
 import { socialLinks } from '@/data/social-links';
 import { site } from '@/lib/site';
-import { breadcrumbLd, pageOg } from '@/lib/seo';
+import { breadcrumbLd, pageOg, canonical } from '@/lib/seo';
 import { ExternalLink, User } from 'lucide-react';
 import Link from 'next/link';
 import type { Metadata } from 'next';
+import JsonLd from '@/components/seo/json-ld';
 
 export const metadata: Metadata = {
   title: 'About',
   description: 'Who is behind Kotree — Deo Subarno (Kochan), a software and game developer from Jakarta, Indonesia.',
-  alternates: { canonical: `${site.baseUrl}/about` },
+  ...canonical('/about'),
   ...pageOg('about', 'About Deo Subarno — the person behind Kotree'),
 };
 
@@ -27,10 +28,7 @@ const explore = [
 export default function AboutPage() {
   return (
     <main id="main" tabIndex={-1} className="min-h-screen p-4 pt-[calc(4.75rem+env(safe-area-inset-top))] md:mt-2 focus:outline-none">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd('About', '/about')) }}
-      />
+      <JsonLd data={breadcrumbLd('About', '/about')} />
       <div className="relative mx-auto w-full max-w-2xl lg:max-w-3xl space-y-3">
         {/* M30: the intro is the site's second h-card */}
         <Card className="fluid-glass">

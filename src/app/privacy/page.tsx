@@ -1,6 +1,6 @@
 import { Card } from '@/components/ui/card';
 import PrivacyData from '@/components/privacy/privacy-data';
-import { pageOg } from '@/lib/seo';
+import { pageOg, canonical } from '@/lib/seo';
 import { site } from '@/lib/site';
 import { ShieldCheck } from 'lucide-react';
 import type { Metadata } from 'next';
@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   title: 'Privacy',
   description:
     'What Kotree stores, what it deliberately does not, and the few third parties that are involved.',
-  alternates: { canonical: `${site.baseUrl}/privacy` },
+  ...canonical('/privacy'),
   ...pageOg('privacy', 'Privacy — what Kotree stores'),
 };
 

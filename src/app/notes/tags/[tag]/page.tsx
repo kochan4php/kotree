@@ -3,11 +3,12 @@ import { TaggedList } from '@/components/content/tags';
 import { collectTags, getNotes, slugifyTag } from '@/lib/content';
 import { TAG_INTROS } from '@/lib/tag-descriptions';
 import { site } from '@/lib/site';
-import { breadcrumbLd, collectionPageLd, pageOg } from '@/lib/seo';
+import { breadcrumbLd, collectionPageLd, pageOg, canonical } from '@/lib/seo';
 import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
+import JsonLd from '@/components/seo/json-ld';
 
 export const dynamicParams = false;
 
@@ -22,7 +23,7 @@ export async function generateMetadata({ params }: { params: Promise<{ tag: stri
   return {
     title: `Notes tagged ${match.tag}`,
     description: TAG_INTROS[match.tag.toLowerCase()] ?? `Kotree notes tagged "${match.tag}".`,
-    alternates: { canonical: `${site.baseUrl}/notes/tags/${tag}` },
+    ...canonical(`/notes/tags/${tag}`),
     ...pageOg(`tag-${tag}`, `Notes tagged ${match.tag}`),
   };
 }
@@ -37,23 +38,13 @@ export default async function NoteTagPage({ params }: { params: Promise<{ tag: s
 
   return (
     <main id="main" tabIndex={-1} className="min-h-screen p-4 pt-[calc(4.75rem+env(safe-area-inset-top))] md:mt-2 focus:outline-none">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(breadcrumbLd(`Tag: ${match.tag}`, `/notes/tags/${tag}`)),
-        }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(
-            collectionPageLd(
-              `Notes tagged ${match.tag}`,
-              `/notes/tags/${tag}`,
-              items.map((note) => ({ title: note.title, url: `${site.baseUrl}/notes/${note.slug}` }))
-            )
-          ),
-        }}
+      <JsonLd data={breadcrumbLd(`Tag: ${match.tag}`, `/notes/tags/${tag}`)} />
+      <JsonLd
+        data={collectionPageLd(
+          `Notes tagged ${match.tag}`,
+          `/notes/tags/${tag}`,
+          items.map((note) => ({ title: note.title, url: `${site.baseUrl}/notes/${note.slug}` })),
+        )}
       />
       <div className="relative mx-auto w-full max-w-2xl">
         <Link

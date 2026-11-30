@@ -6,8 +6,9 @@ import {
   isGuestbookIpHashBanned,
   votePoll,
 } from '@/connections/mongodb';
+import { rateLimit } from '@/lib/api-guard';
 import { guardOrigin, validateToken } from '@/lib/security';
-import { isRateLimited, getClientIp } from '@/lib/rate-limit';
+import { getClientIp } from '@/lib/rate-limit';
 import { jsonWithEtag } from '@/lib/http-cache';
 
 export const dynamic = 'force-dynamic';
@@ -39,9 +40,8 @@ export async function POST(request: Request) {
     if (await isGuestbookIpHashBanned(hashIp(ip))) {
       return new NextResponse('Forbidden', { status: 403 });
     }
-    if (await isRateLimited(`poll-vote:${ip}`)) {
-      return new NextResponse('Too Many Requests', { status: 429, headers: { 'Retry-After': '60' } });
-    }
+    const limited = await rateLimit(request, 'poll-vote');
+    if (limited) return limited;
 
     const result = await votePoll(String(body.pollId ?? ''), Number(body.optionIndex), hashIp(ip));
     if (result === 'missing') return new NextResponse('Not Found', { status: 404 });

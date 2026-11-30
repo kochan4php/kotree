@@ -9,11 +9,12 @@ import { PrevNext, RelatedList, TableOfContents, tocTimelineScope } from '@/comp
 import { formatDate, getProject, getProjects, relatedTo } from '@/lib/content';
 import { extractHeadings, parseMarkdown, readingMinutes, renderMarkdown } from '@/lib/markdown';
 import { site } from '@/lib/site';
-import { breadcrumbLd, creativeWorkLd } from '@/lib/seo';
+import { breadcrumbLd, creativeWorkLd, canonical } from '@/lib/seo';
 import { ArrowLeft, ExternalLink } from 'lucide-react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
+import JsonLd from '@/components/seo/json-ld';
 
 export const dynamicParams = false;
 
@@ -29,7 +30,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return {
     title: project.title,
     description: project.summary,
-    alternates: { canonical: `${site.baseUrl}/projects/${project.slug}` },
+    ...canonical(`/projects/${project.slug}`),
     openGraph: { images: [{ url: image, width: 1200, height: 630, alt: project.title }] },
     twitter: { card: 'summary_large_image', images: [image] },
   };
@@ -47,16 +48,8 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
 
   return (
     <main id="main" tabIndex={-1} className="min-h-screen p-4 pt-[calc(4.75rem+env(safe-area-inset-top))] md:mt-2 focus:outline-none">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(breadcrumbLd(project.title, `/projects/${project.slug}`)),
-        }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(creativeWorkLd(project)) }}
-      />
+      <JsonLd data={breadcrumbLd(project.title, `/projects/${project.slug}`)} />
+      <JsonLd data={creativeWorkLd(project)} />
       <div className="relative mx-auto w-full max-w-2xl lg:max-w-3xl">
         <Link
           href="/projects"

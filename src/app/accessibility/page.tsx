@@ -1,7 +1,6 @@
 import { Card } from '@/components/ui/card';
 import { socialLinks } from '@/data/social-links';
-import { pageOg } from '@/lib/seo';
-import { site } from '@/lib/site';
+import { pageOg, canonical } from '@/lib/seo';
 import { Accessibility } from 'lucide-react';
 import Link from 'next/link';
 import type { Metadata } from 'next';
@@ -9,7 +8,7 @@ import type { Metadata } from 'next';
 export const metadata: Metadata = {
   title: 'Accessibility',
   description: 'How accessible Kotree is, what is checked every release, and what is deliberately not covered.',
-  alternates: { canonical: `${site.baseUrl}/accessibility` },
+  ...canonical('/accessibility'),
   ...pageOg('accessibility', 'Accessibility — how Kotree is built to be usable'),
 };
 

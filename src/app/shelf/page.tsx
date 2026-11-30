@@ -1,14 +1,14 @@
 import { Card } from '@/components/ui/card';
 import ShelfBoard from '@/components/shelf/shelf-board';
-import { site } from '@/lib/site';
 import { ArrowLeft, BookMarked } from 'lucide-react';
 import Link from 'next/link';
 import type { Metadata } from 'next';
+import { canonical } from '@/lib/seo';
 
 export const metadata: Metadata = {
   title: 'Shelf',
   description: 'Your reading shelf on this device — saved pages, reading progress and highlights. Nothing is uploaded.',
-  alternates: { canonical: `${site.baseUrl}/shelf` },
+  ...canonical('/shelf'),
   // Personal and device-local: it belongs in no search index.
   robots: { index: false, follow: true },
 };

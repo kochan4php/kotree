@@ -1,11 +1,12 @@
 import { Card } from '@/components/ui/card';
 import { collectSeries, getNotes, getSeriesNotes } from '@/lib/content';
 import { site } from '@/lib/site';
-import { breadcrumbLd, collectionPageLd } from '@/lib/seo';
+import { breadcrumbLd, collectionPageLd, canonical } from '@/lib/seo';
 import { ArrowLeft, Rss } from 'lucide-react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
+import JsonLd from '@/components/seo/json-ld';
 
 export const dynamicParams = false;
 
@@ -20,7 +21,7 @@ export async function generateMetadata({ params }: { params: Promise<{ series: s
   return {
     title: `${match.series} — a note series`,
     description: `An ordered collection of ${match.count} Kotree notes: ${match.series}.`,
-    alternates: { canonical: `${site.baseUrl}/notes/series/${series}` },
+    ...canonical(`/notes/series/${series}`),
     openGraph: { images: [`${site.baseUrl}/og.png`] },
   };
 }
@@ -34,21 +35,13 @@ export default async function SeriesPage({ params }: { params: Promise<{ series:
 
   return (
     <main id="main" tabIndex={-1} className="min-h-screen p-4 pt-[calc(4.75rem+env(safe-area-inset-top))] md:mt-2 focus:outline-none">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd(match.series, `/notes/series/${series}`)) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(
-            collectionPageLd(
-              match.series,
-              `/notes/series/${series}`,
-              items.map((note) => ({ title: note.title, url: `${site.baseUrl}/notes/${note.slug}` }))
-            )
-          ),
-        }}
+      <JsonLd data={breadcrumbLd(match.series, `/notes/series/${series}`)} />
+      <JsonLd
+        data={collectionPageLd(
+          match.series,
+          `/notes/series/${series}`,
+          items.map((note) => ({ title: note.title, url: `${site.baseUrl}/notes/${note.slug}` })),
+        )}
       />
       <div className="relative mx-auto w-full max-w-2xl">
         <Link href="/notes/series" className="inline-flex min-h-6 items-center gap-1.5 text-xs font-mono font-bold text-muted-foreground hover:text-foreground transition-colors">

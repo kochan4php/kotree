@@ -1,15 +1,15 @@
 import { Card } from '@/components/ui/card';
 import { formatDate, getNotes } from '@/lib/content';
-import { site } from '@/lib/site';
-import { breadcrumbLd, pageOg } from '@/lib/seo';
+import { breadcrumbLd, pageOg, canonical } from '@/lib/seo';
 import { NotebookPen } from 'lucide-react';
 import Link from 'next/link';
 import type { Metadata } from 'next';
+import JsonLd from '@/components/seo/json-ld';
 
 export const metadata: Metadata = {
   title: 'Notes',
   description: 'Short notes and updates from Deo Subarno — the microblog side of Kotree.',
-  alternates: { canonical: `${site.baseUrl}/notes` },
+  ...canonical('/notes'),
   ...pageOg('notes', 'Notes by Deo Subarno'),
 };
 
@@ -18,10 +18,7 @@ export default function NotesPage() {
 
   return (
     <main id="main" tabIndex={-1} className="min-h-screen p-4 pt-[calc(4.75rem+env(safe-area-inset-top))] md:mt-2 focus:outline-none">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd('Notes', '/notes')) }}
-      />
+      <JsonLd data={breadcrumbLd('Notes', '/notes')} />
       <div className="relative mx-auto w-full max-w-2xl">
         <Card className="fluid-glass">
           <div className="liquid-gradient"></div>

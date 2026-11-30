@@ -1,6 +1,7 @@
 import { execSync } from 'child_process';
 import { NextResponse } from 'next/server';
 import { weakEtag } from './http-cache';
+import { escapeXml } from './xml';
 
 // M33: hand-built sitemaps. The index lists four sub-sitemaps so notes and
 // projects can carry image entries — Next's MetadataRoute.Sitemap has no way
@@ -12,15 +13,6 @@ export interface SitemapUrl {
   changefreq?: string;
   priority?: number;
   images?: string[];
-}
-
-function escapeXml(s: string): string {
-  return s
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&apos;');
 }
 
 export function sitemapDocument(urls: SitemapUrl[]): string {

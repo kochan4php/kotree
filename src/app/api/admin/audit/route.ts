@@ -1,7 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getAuditEvents, getAuditLog } from '@/connections/mongodb';
-import { guardAdmin } from '@/lib/security';
-import { adminRateLimited } from '@/lib/rate-limit';
+import { guardAdminRoute } from '@/lib/api-guard';
 import { toCsv } from '@/lib/audit-csv';
 
 export const dynamic = 'force-dynamic';
@@ -9,11 +8,8 @@ export const dynamic = 'force-dynamic';
 // M67: the audit log with an action-type filter and a CSV download. JSON by
 // default; `?format=csv` streams a spreadsheet-friendly file.
 export async function GET(request: Request) {
-  const limited = await adminRateLimited('read', request);
-  if (limited) return limited;
-
-  const forbidden = await guardAdmin(request);
-  if (forbidden) return forbidden;
+  const blocked = await guardAdminRoute(request, 'read');
+  if (blocked) return blocked;
 
   const params = new URL(request.url).searchParams;
   const event = params.get('event') ?? '';

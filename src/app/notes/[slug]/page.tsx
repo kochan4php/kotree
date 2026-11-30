@@ -9,11 +9,12 @@ import { PrevNext, RelatedList, TableOfContents, tocTimelineScope } from '@/comp
 import { formatDate, getNote, getNotes, getSeriesNotes, relatedTo, slugifyTag } from '@/lib/content';
 import { extractHeadings, parseMarkdown, readingMinutes, renderMarkdown } from '@/lib/markdown';
 import { site } from '@/lib/site';
-import { blogPostingLd, breadcrumbLd } from '@/lib/seo';
+import { blogPostingLd, breadcrumbLd, canonical } from '@/lib/seo';
 import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
+import JsonLd from '@/components/seo/json-ld';
 
 export const dynamicParams = false;
 
@@ -29,7 +30,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return {
     title: note.title,
     description: note.summary,
-    alternates: { canonical: `${site.baseUrl}/notes/${note.slug}` },
+    ...canonical(`/notes/${note.slug}`),
     openGraph: { images: [{ url: image, width: 1200, height: 630, alt: note.title }] },
     twitter: { card: 'summary_large_image', images: [image] },
   };
@@ -51,14 +52,8 @@ export default async function NotePage({ params }: { params: Promise<{ slug: str
     <main id="main" tabIndex={-1} className="min-h-screen p-4 pt-[calc(4.75rem+env(safe-area-inset-top))] md:mt-2 focus:outline-none">
       {/* How far through the note you are — pure CSS, tracking your own scroll */}
       <div className="kt-reading-progress" aria-hidden="true" />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd(note.title, `/notes/${note.slug}`)) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(blogPostingLd(note)) }}
-      />
+      <JsonLd data={breadcrumbLd(note.title, `/notes/${note.slug}`)} />
+      <JsonLd data={blogPostingLd(note)} />
       <div className="relative mx-auto w-full max-w-2xl">
         <Link
           href="/notes"

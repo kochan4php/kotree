@@ -12,6 +12,10 @@ export function pageOg(name: string, alt: string): Pick<Metadata, 'openGraph' | 
   };
 }
 
+export function canonical(path: string): Pick<Metadata, 'alternates'> {
+  return { alternates: { canonical: `${site.baseUrl}${path}` } };
+}
+
 // Two-level BreadcrumbList (Home → page) for sub-pages that sit one level
 // deep. Rendered as JSON-LD next to the page content.
 export function breadcrumbLd(name: string, path: string) {

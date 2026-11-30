@@ -34,6 +34,8 @@ src/
     api/          route handlers (admin, guestbook, log, vitals, csp-report …)
   components/     UI, grouped by area (layout, guestbook, pwa, effects, ui …)
   connections/    MongoDB access — every query lives here
+    mongodb.ts    facade: the public import surface
+    mongo/        domain modules; shared.ts owns the client and indexes
   lib/            pure modules: security, rate-limit, prefs, content, vitals …
   data/           static content (social links, projects fallback)
   proxy.ts        the app proxy: CSP nonce, probe trap (was middleware.ts)

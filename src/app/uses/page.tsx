@@ -1,14 +1,13 @@
 import { Card } from '@/components/ui/card';
 import { uses } from '@/data/uses';
-import { pageOg } from '@/lib/seo';
-import { site } from '@/lib/site';
+import { pageOg, canonical } from '@/lib/seo';
 import { Laptop } from 'lucide-react';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
   title: 'Uses',
   description: 'What Kotree runs on and the tools around it — the honest, repo-verifiable list.',
-  alternates: { canonical: `${site.baseUrl}/uses` },
+  ...canonical('/uses'),
   ...pageOg('uses', 'Uses — what Kotree runs on'),
 };
 

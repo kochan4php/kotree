@@ -1,14 +1,14 @@
 import { Card } from '@/components/ui/card';
-import { site } from '@/lib/site';
-import { breadcrumbLd } from '@/lib/seo';
+import { breadcrumbLd, canonical } from '@/lib/seo';
 import { Compass } from 'lucide-react';
 import type { Metadata } from 'next';
 import ExploreMap from './explore-map';
+import JsonLd from '@/components/seo/json-ld';
 
 export const metadata: Metadata = {
   title: 'Explore',
   description: 'A visual map of Kotree — every page, and the secrets still hiding on each.',
-  alternates: { canonical: `${site.baseUrl}/explore` },
+  ...canonical('/explore'),
   robots: { index: true, follow: true },
 };
 
@@ -19,10 +19,7 @@ export default function ExplorePage() {
       tabIndex={-1}
       className="min-h-screen p-4 pt-[calc(4.75rem+env(safe-area-inset-top))] md:mt-2 focus:outline-none"
     >
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd('Explore', '/explore')) }}
-      />
+      <JsonLd data={breadcrumbLd('Explore', '/explore')} />
       <div className="relative mx-auto w-full max-w-2xl">
         <Card className="fluid-glass">
           <div className="liquid-gradient"></div>

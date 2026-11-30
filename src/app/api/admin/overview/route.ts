@@ -13,8 +13,7 @@ import {
   getActivePoll,
   getAdminWebmentions,
 } from '@/connections/mongodb';
-import { guardAdmin } from '@/lib/security';
-import { adminRateLimited } from '@/lib/rate-limit';
+import { guardAdminRoute } from '@/lib/api-guard';
 
 export const dynamic = 'force-dynamic';
 
@@ -22,11 +21,8 @@ export const dynamic = 'force-dynamic';
 // renders as soon as its data lands (a slow moderation query no longer blocks
 // the click stats). No `section` returns everything, for the session probe.
 export async function GET(request: Request) {
-  const limited = await adminRateLimited('read', request);
-  if (limited) return limited;
-
-  const forbidden = await guardAdmin(request);
-  if (forbidden) return forbidden;
+  const blocked = await guardAdminRoute(request, 'read');
+  if (blocked) return blocked;
 
   const section = new URL(request.url).searchParams.get('section');
   const wantStats = section !== 'moderation';

@@ -1,14 +1,14 @@
 import { Card } from '@/components/ui/card';
-import { breadcrumbLd } from '@/lib/seo';
-import { site } from '@/lib/site';
+import { breadcrumbLd, canonical } from '@/lib/seo';
 import fs from 'fs';
 import path from 'path';
 import type { Metadata } from 'next';
+import JsonLd from '@/components/seo/json-ld';
 
 export const metadata: Metadata = {
   title: 'Share cards',
   description: 'Every Open Graph card behind Kotree, in one gallery.',
-  alternates: { canonical: `${site.baseUrl}/og` },
+  ...canonical('/og'),
   // A gallery of share images adds nothing to search results
   robots: { index: false },
 };
@@ -51,10 +51,7 @@ export default function CardGalleryPage() {
       tabIndex={-1}
       className="min-h-screen p-4 pt-[calc(4.75rem+env(safe-area-inset-top))] md:mt-2 focus:outline-none"
     >
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd('Share cards', '/og')) }}
-      />
+      <JsonLd data={breadcrumbLd('Share cards', '/og')} />
       <div className="relative mx-auto w-full max-w-2xl lg:max-w-3xl space-y-3">
         <Card className="fluid-glass">
           <div className="liquid-gradient"></div>

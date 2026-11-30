@@ -1,24 +1,21 @@
 import { Card } from '@/components/ui/card';
-import { site } from '@/lib/site';
-import { breadcrumbLd, pageOg } from '@/lib/seo';
+import { breadcrumbLd, pageOg, canonical } from '@/lib/seo';
 import { Sparkles } from 'lucide-react';
 import Link from 'next/link';
 import type { Metadata } from 'next';
+import JsonLd from '@/components/seo/json-ld';
 
 export const metadata: Metadata = {
   title: 'Now',
   description: 'A snapshot of what Deo Subarno is focused on right now — projects, experiments and open doors.',
-  alternates: { canonical: `${site.baseUrl}/now` },
+  ...canonical('/now'),
   ...pageOg('now', 'Now — what Deo Subarno is up to right now'),
 };
 
 export default function NowPage() {
   return (
     <main id="main" tabIndex={-1} className="min-h-screen p-4 pt-[calc(4.75rem+env(safe-area-inset-top))] md:mt-2 focus:outline-none">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd('Now', '/now')) }}
-      />
+      <JsonLd data={breadcrumbLd('Now', '/now')} />
       <div className="relative mx-auto w-full max-w-2xl">
         <Card className="fluid-glass">
           <div className="liquid-gradient"></div>

@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { addClientError } from '@/connections/mongodb';
-import { isRateLimited, getClientIp } from '@/lib/rate-limit';
+import { rateLimit } from '@/lib/api-guard';
 
 export const dynamic = 'force-dynamic';
 
@@ -58,9 +58,8 @@ function toEntries(parsed: unknown): ReportEntry[] {
 // Browsers send these with no Origin header, so the origin guard does not
 // apply — rate limiting keeps the endpoint cheap.
 export async function POST(request: Request) {
-  if (await isRateLimited(`csp:${getClientIp(request)}`, 20)) {
-    return new NextResponse(null, { status: 429, headers: { 'Retry-After': '60' } });
-  }
+  const limited = await rateLimit(request, 'csp', { maxHits: 20, body: null });
+  if (limited) return limited;
 
   let parsed: unknown;
   try {

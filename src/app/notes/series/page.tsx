@@ -1,25 +1,22 @@
 import { Card } from '@/components/ui/card';
 import { collectSeries, getNotes } from '@/lib/content';
-import { site } from '@/lib/site';
-import { breadcrumbLd } from '@/lib/seo';
+import { breadcrumbLd, canonical } from '@/lib/seo';
 import { ArrowLeft, LibraryBig } from 'lucide-react';
 import Link from 'next/link';
 import type { Metadata } from 'next';
+import JsonLd from '@/components/seo/json-ld';
 
 export const metadata: Metadata = {
   title: 'Note series',
   description: 'Ordered collections of Kotree notes, with a feed for each.',
-  alternates: { canonical: `${site.baseUrl}/notes/series` },
+  ...canonical('/notes/series'),
 };
 
 export default function SeriesIndexPage() {
   const series = collectSeries(getNotes());
   return (
     <main id="main" tabIndex={-1} className="min-h-screen p-4 pt-[calc(4.75rem+env(safe-area-inset-top))] md:mt-2 focus:outline-none">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd('Note series', '/notes/series')) }}
-      />
+      <JsonLd data={breadcrumbLd('Note series', '/notes/series')} />
       <div className="relative mx-auto w-full max-w-2xl">
         <Link href="/notes" className="inline-flex min-h-6 items-center gap-1.5 text-xs font-mono font-bold text-muted-foreground hover:text-foreground transition-colors">
           <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />

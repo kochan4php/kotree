@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getBossLeaderboard, submitBossScore } from '@/connections/mongodb';
+import { rateLimit } from '@/lib/api-guard';
 import { guardOrigin, validateToken } from '@/lib/security';
-import { isRateLimited, getClientIp } from '@/lib/rate-limit';
 import { jsonWithEtag } from '@/lib/http-cache';
 
 export async function GET(request: Request) {
@@ -33,10 +33,8 @@ export async function POST(request: Request) {
       return new NextResponse('Bad Request', { status: 400 });
     }
 
-    const ip = getClientIp(request);
-    if (await isRateLimited(`boss-score:${ip}`)) {
-      return new NextResponse('Too Many Requests', { status: 429, headers: { 'Retry-After': '60' } });
-    }
+    const limited = await rateLimit(request, 'boss-score');
+    if (limited) return limited;
 
     return NextResponse.json(await submitBossScore(name, score));
   } catch {

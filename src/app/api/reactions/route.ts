@@ -1,7 +1,6 @@
 import { NextResponse } from 'next/server';
 import { addReaction, getReactionCounts } from '@/connections/mongodb';
-import { guardOrigin } from '@/lib/security';
-import { isRateLimited, getClientIp } from '@/lib/rate-limit';
+import { guardPublicWrite } from '@/lib/api-guard';
 import { isReactionKind, isReactionPath } from '@/lib/reactions';
 
 export const dynamic = 'force-dynamic';
@@ -23,13 +22,8 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const forbidden = guardOrigin(request);
-  if (forbidden) return forbidden;
-
-  const ip = getClientIp(request);
-  if (await isRateLimited(`reaction:${ip}`, 30)) {
-    return new NextResponse(null, { status: 429, headers: { 'Retry-After': '60' } });
-  }
+  const blocked = await guardPublicWrite(request, 'reaction', { body: null });
+  if (blocked) return blocked;
 
   let body: { path?: unknown; kind?: unknown };
   try {

@@ -5,16 +5,14 @@ import {
   getAdminWebmentions,
   setWebmentionStatus,
 } from '@/connections/mongodb';
-import { guardAdmin } from '@/lib/security';
-import { adminRateLimited, getClientIp } from '@/lib/rate-limit';
+import { guardAdminRoute } from '@/lib/api-guard';
+import { getClientIp } from '@/lib/rate-limit';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET(request: Request) {
-  const limited = await adminRateLimited('read', request);
-  if (limited) return limited;
-  const forbidden = await guardAdmin(request);
-  if (forbidden) return forbidden;
+  const blocked = await guardAdminRoute(request, 'read');
+  if (blocked) return blocked;
   try {
     return NextResponse.json({ webmentions: await getAdminWebmentions() }, { headers: { 'Cache-Control': 'no-store' } });
   } catch {
@@ -23,10 +21,8 @@ export async function GET(request: Request) {
 }
 
 export async function PATCH(request: Request) {
-  const limited = await adminRateLimited('write', request);
-  if (limited) return limited;
-  const forbidden = await guardAdmin(request, { csrf: true });
-  if (forbidden) return forbidden;
+  const blocked = await guardAdminRoute(request, 'write', true);
+  if (blocked) return blocked;
 
   try {
     const body = await request.json();
@@ -44,10 +40,8 @@ export async function PATCH(request: Request) {
 }
 
 export async function DELETE(request: Request) {
-  const limited = await adminRateLimited('write', request);
-  if (limited) return limited;
-  const forbidden = await guardAdmin(request, { csrf: true });
-  if (forbidden) return forbidden;
+  const blocked = await guardAdminRoute(request, 'write', true);
+  if (blocked) return blocked;
 
   try {
     const id = new URL(request.url).searchParams.get('id') ?? '';

@@ -7,11 +7,12 @@ import { Card } from '@/components/ui/card';
 import Skeleton from '@/components/ui/skeleton';
 import { collectTags, formatDate, getNotes } from '@/lib/content';
 import { site } from '@/lib/site';
-import { breadcrumbLd, pageOg } from '@/lib/seo';
+import { breadcrumbLd, pageOg, canonical } from '@/lib/seo';
 import { ArrowLeft, PartyPopper } from 'lucide-react';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import type { CSSProperties, ReactNode } from 'react';
+import JsonLd from '@/components/seo/json-ld';
 
 // K29: the year in one page — clicks, favourite link, busiest day, wall
 // activity and your own secret tally. Live reads, fail-soft to zeros.
@@ -22,7 +23,7 @@ const currentYear = new Date().getFullYear();
 export const metadata: Metadata = {
   title: `Kotree Wrapped ${currentYear}`,
   description: `The ${currentYear} recap — clicks, the busiest day and everything the guestbook got up to.`,
-  alternates: { canonical: `${site.baseUrl}/wrapped` },
+  ...canonical('/wrapped'),
   ...pageOg('wrapped', `Kotree Wrapped ${currentYear}`),
 };
 
@@ -48,10 +49,7 @@ export default async function WrappedPage({
   const year = Number.isInteger(parsed) && parsed >= 2022 && parsed <= currentYear ? parsed : currentYear;
   return (
     <main id="main" tabIndex={-1} className="min-h-screen p-4 pt-[calc(4.75rem+env(safe-area-inset-top))] md:mt-2 focus:outline-none">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd('Wrapped', '/wrapped')) }}
-      />
+      <JsonLd data={breadcrumbLd('Wrapped', '/wrapped')} />
       <div className="relative mx-auto w-full max-w-2xl">
         <Link
           href="/"
