@@ -2,6 +2,36 @@
 
 A log of every update to Kotree, from the newest to the oldest.
 
+## [3.6.0-stable]
+
+The update about the quieter plumbing: a reading order for the writing, replies that arrive from other sites, and a promise about uptime that anyone can check.
+
+### Added
+
+- Notes can now belong to a series: /notes/series lists every run in reading order, a part says where it sits in the run, and each series has a feed of its own
+- Webmentions: a note collects replies from other sites, each one checked at its source before it is held for review, and an inbox in the dashboard approves or rejects it
+- A media player in the Windows 95 desktop that synthesises two chiptunes in the browser, ships no audio files and stays quiet until you press play
+- An SLO line on the status page and /api/slo.json: monitor coverage, the worst LCP of the week and the app error count of the day, each against a stated target and honest about what a missing heartbeat does not prove
+- /api/notes.json and /api/projects.json for anyone who would rather read this site with a script
+- Tag hubs now say what the tag is about instead of only repeating its name
+- A seven-day range on /stats, as ordinary links, so the chart still works with JavaScript off
+- Terminal shortcuts for the pages people actually open: `series`, `qr`, `health`, `slo`, `now` and `uses`
+
+### Changed
+
+- The dark and OLED colour schemes are gone. One light palette stays, and the old `theme` command answers with a plain explanation instead of an error
+- A typo in the address bar is forgiven: the 404 page ranks exact hits first and falls back to the same subsequence matcher the command palette uses, so `projcts` finds Projects
+- The page ships less JavaScript: the toaster, the five social brand icons and the three widgets that never paint on first load now cost less or wait for idle, about 40 kB less in all
+- A database outage costs seconds instead of half a minute: Mongo gives up after two, retries after five, and the rate limiter falls back in process
+- HTML responses carry a Server-Timing header for the proxy work, and /api/health adds database and app time, so a slow answer can be attributed without guessing
+- Back links, tag chips, table-of-contents links and the poll archive summary meet the 24 px target WCAG 2.2 asks for, hidden microformat permalinks leave the tab order, and focus and fragments land below the fixed header instead of behind it
+- The unglamorous half got its second turn: the Mongo facade, the admin dashboard and the API guards are now modules that each do one job, feeds and structured data share one escaping path, and the project gained CodeQL, an SBOM, a nightly cross-browser run, a preview smoke test and a link checker
+
+### Fixed
+
+- A copied deep link lands where it points: /changelog#3.5.0 and a project heading open at the card instead of the top of the page
+- Release items in RSS and JSON Feed link to their real changelog anchor, so an item's id stops changing whenever a title is edited
+
 ## [3.5.0-stable]
 
 The update about remembering things: where you stopped reading, where you left the windows, and what you wrote while the train was in a tunnel.
